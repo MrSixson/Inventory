@@ -152,7 +152,7 @@ end
 
 local function button(label, x, y, w, h, key, color)
     local over = hovered(x,y,w,h)
-    if key and (key=="use" or key=="give" or key=="split" or key=="drop") then
+    if key and (key=="use" or key=="give" or key=="split" or key=="drop" or key=="close") then
         drawImage(key,x,y,w,h)
         if over then dxDrawRectangle(x,y,w,h,tocolor(255,255,255,18),true) end
         return clicked(x,y,w,h)
@@ -380,12 +380,19 @@ local function drawSlots()
             if over and isAvailable then dxDrawRectangle(x,y,size,size,tocolor(255,255,255,12),true) end
             if isAvailable then drawText(slot,x+3*SCALE,y+2*SCALE,16*SCALE,12*SCALE,C.blue,0.55,"left") end
             if item then
-                local iconKey=item.category=="weapon" and "weapon"
-                    or item.category=="documents" and "documents" or "misc"
-                drawImage(iconKey,x+size*0.24,y+size*0.20,size*0.52,size*0.52)
+                local iconLabel=item.category=="weapon" and "W"
+                    or item.category=="consumable" and "C"
+                    or item.category=="documents" and "D"
+                    or item.category=="key" and "K" or "I"
+                local iconColor=item.category=="weapon" and C.gold
+                    or item.category=="consumable" and C.green
+                    or item.category=="documents" and C.blue or C.text
+                drawText(iconLabel,x+size*0.18,y+size*0.18,size*0.64,size*0.60,iconColor,1.35,"center")
+                if item.category=="weapon" then drawImage("slotGold",x+size-25*SCALE,y+3*SCALE,21*SCALE,10*SCALE)
+                elseif item.category=="documents" then drawImage("slotBlue",x+size-25*SCALE,y+3*SCALE,21*SCALE,10*SCALE) end
                 if item.count>1 then
-                    dxDrawRectangle(x+size-29*SCALE,y+size-18*SCALE,25*SCALE,14*SCALE,tocolor(3,6,12,225),true)
-                    drawText("x"..item.count,x+size-29*SCALE,y+size-18*SCALE,25*SCALE,14*SCALE,C.text,0.58,"center")
+                    drawImage("slotBadge",x+size-31*SCALE,y+size-17*SCALE,28*SCALE,13*SCALE)
+                    drawText("x"..item.count,x+size-31*SCALE,y+size-17*SCALE,28*SCALE,13*SCALE,C.text,0.55,"center")
                 end
                 if isSelected then
                     dxDrawRectangle(x+size-7*SCALE,y+4*SCALE,4*SCALE,4*SCALE,C.blue,true)
@@ -408,15 +415,16 @@ local function drawInspector()
         drawText("جزئیات و عملیات آیتم اینجا نمایش داده می‌شود",x+12*SCALE,y+h*0.60,w-24*SCALE,24*SCALE,C.dim,0.62,"center")
         return
     end
-    local iconKey=item.category=="weapon" and "weapon"
-        or item.category=="documents" and "documents" or "misc"
-    drawImage(iconKey,x+w-72*SCALE,y+48*SCALE,52*SCALE,52*SCALE)
+    drawImage("slotSelected",x+w-72*SCALE,y+48*SCALE,52*SCALE,52*SCALE)
+    local detailIcon=item.category=="weapon" and "W" or item.category=="consumable" and "C"
+        or item.category=="documents" and "D" or item.category=="key" and "K" or "I"
+    drawText(detailIcon,x+w-72*SCALE,y+48*SCALE,52*SCALE,52*SCALE,C.gold,1.25,"center")
     drawText(item.name,x+12*SCALE,y+47*SCALE,w-88*SCALE,24*SCALE,C.text,0.82)
     drawText(string.format("%.2f kg",item.weight*item.count),x+12*SCALE,y+73*SCALE,82*SCALE,18*SCALE,C.gold,0.65,"left")
     drawText(item.category=="weapon" and "سلاح و مهمات" or item.category=="consumable" and "مصرفی" or item.category=="documents" and "کلید و مدارک" or "متفرقه",
         x+98*SCALE,y+72*SCALE,w-112*SCALE,20*SCALE,C.muted,0.62)
     local descY=y+112*SCALE
-    dxDrawRectangle(x+12*SCALE,descY,w-24*SCALE,56*SCALE,tocolor(8,13,22,220),true)
+    drawImage("divider",x+12*SCALE,descY,w-24*SCALE,56*SCALE)
     drawText(item.desc,x+20*SCALE,descY+4*SCALE,w-40*SCALE,48*SCALE,C.muted,0.66)
     local durability=math.max(0,math.min(100,item.durability))
     drawText("سلامت / دوام",x+12*SCALE,descY+62*SCALE,w-24*SCALE,18*SCALE,C.muted,0.62)
