@@ -16,6 +16,7 @@ local textures = {}
 local searchEdit
 local modal = false
 local modalEdit
+local textInputFocused = false
 local lastRequest = 0
 local PANEL = {}
 local renderInventory
@@ -562,8 +563,15 @@ addEventHandler("onClientKey",root,function(key,press)
     end
 end)
 
+addEventHandler("onClientGUIFocus",root,function()
+    if source==searchEdit or source==modalEdit then textInputFocused=true end
+end)
+addEventHandler("onClientGUIBlur",root,function()
+    if source==searchEdit or source==modalEdit then textInputFocused=false end
+end)
+
 bindKey("e","down",function()
-    if isMTAWindowActive() or isChatBoxInputActive() or isConsoleActive() then return end
+    if textInputFocused or isMTAWindowActive() or isChatBoxInputActive() or isConsoleActive() then return end
     if opened then closeInventory() else openInventory() end
 end)
 
