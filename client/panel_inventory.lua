@@ -45,6 +45,15 @@ local C = {
 
 local assetPaths = {
     logo = "assets/inventory-ref/LOGO.png",
+    frame = "assets/inventory-ref/Bagrand.png",
+    search = "assets/inventory-ref/JOST VA JO.png",
+    slotEmpty = "assets/inventory-ref/item.png",
+    slotSelected = "assets/inventory-ref/6.png",
+    close = "assets/inventory-ref/15.png",
+    slotGold = "assets/inventory-ref/5.png",
+    slotBlue = "assets/inventory-ref/14.png",
+    slotBadge = "assets/inventory-ref/7.png",
+    divider = "assets/inventory-ref/19.png",
     capacity = "assets/inventory-ref/CAPACITY.png",
     bank = "assets/inventory-ref/hasab banky.png",
     cash = "assets/inventory-ref/pol nagd.png",
@@ -56,8 +65,7 @@ local assetPaths = {
     give = "assets/inventory-ref/Entagal.png",
     split = "assets/inventory-ref/Tagsim.png",
     drop = "assets/inventory-ref/Rozamin Andakhtan.png",
-    storage = "assets/inventory-ref/Bagrand.png",
-    categoryCash = "assets/inventory-ref/masrafy.png",
+    consumable = "assets/inventory-ref/masrafy.png",
 }
 
 local function loadTextures()
@@ -144,6 +152,11 @@ end
 
 local function button(label, x, y, w, h, key, color)
     local over = hovered(x,y,w,h)
+    if key and (key=="use" or key=="give" or key=="split" or key=="drop") then
+        drawImage(key,x,y,w,h)
+        if over then dxDrawRectangle(x,y,w,h,tocolor(255,255,255,18),true) end
+        return clicked(x,y,w,h)
+    end
     dxDrawRectangle(x, y, w, h, over and tocolor(31,45,65,255) or (color or C.panel2), true)
     dxDrawRectangle(x, y, w, 1, over and C.gold or C.line, true)
     dxDrawRectangle(x, y+h-1, w, 1, C.line, true)
@@ -300,7 +313,7 @@ local function drawHeader()
     dxDrawRectangle(l.x,l.y,l.w,l.h,C.bg,true)
     dxDrawRectangle(l.x,l.y,l.w,2*SCALE,C.gold,true)
     dxDrawRectangle(l.x,l.y+l.h-2*SCALE,l.w,2*SCALE,C.blue,true)
-    drawPanel(l.x,l.y,l.w,l.h,C.bg,C.line)
+    drawImage("frame",l.x,l.y,l.w,l.h)
     local logoSize=42*SCALE
     drawImage("logo",l.x+l.w-58*SCALE,l.y+10*SCALE,logoSize,logoSize)
     drawText("CASPIAN ROLEPLAY",l.x+l.w-270*SCALE,l.y+9*SCALE,205*SCALE,22*SCALE,C.gold,1.0)
@@ -315,7 +328,7 @@ local function drawHeader()
     local bankX=cashX+105*SCALE
     drawImage("bank",bankX,l.y+12*SCALE,98*SCALE,38*SCALE)
     drawText("$ "..tostring(math.floor(playerInfo.bank)),bankX+5*SCALE,l.y+18*SCALE,70*SCALE,20*SCALE,C.blue,0.78,"center")
-    if button("×",l.x+10*SCALE,l.y+12*SCALE,32*SCALE,32*SCALE,nil) then closeInventory() end
+    if button("",l.x+10*SCALE,l.y+12*SCALE,32*SCALE,32*SCALE,"close") then closeInventory() end
 end
 
 local function drawTabs()
@@ -323,9 +336,8 @@ local function drawTabs()
     local tabs={
         {id="all",label="همه",asset="all",w=74},
         {id="weapon",label="سلاح و مهمات",asset="weapon",w=120},
-        {id="consumable",label="مصرفی",asset="categoryCash",w=88},
+        {id="consumable",label="مصرفی",asset="consumable",w=88},
         {id="documents",label="کلید و مدارک",asset="documents",w=105},
-        {id="misc",label="سایر",asset="misc",w=70},
     }
     local x=l.x+l.w-12*SCALE
     local y=l.y+l.headerH+5*SCALE
@@ -334,20 +346,15 @@ local function drawTabs()
         x=x-w
         local active=activeCategory==tab.id
         local over=hovered(x,y,w,30*SCALE)
-        dxDrawRectangle(x,y,w,30*SCALE,active and tocolor(43,35,20,255) or (over and C.slotHover or C.panel2),true)
-        dxDrawRectangle(x,y,w,1,active and C.gold or C.line,true)
-        dxDrawRectangle(x,y+30*SCALE-1,w,1,C.line,true)
-        drawImage(tab.asset,x+5*SCALE,y+5*SCALE,20*SCALE,20*SCALE)
-        drawText(tab.label,x+27*SCALE,y,w-31*SCALE,30*SCALE,active and C.gold or C.muted,0.69,"center")
+        drawImage(tab.asset,x,y,w,30*SCALE)
+        if active or over then dxDrawRectangle(x,y,w,30*SCALE,tocolor(255,255,255,active and 16 or 9),true) end
         if clicked(x,y,w,30*SCALE) then activeCategory=tab.id; scrollRow=0 end
         x=x-6*SCALE
     end
     local searchX=l.x+14*SCALE
     local searchY=y
     local searchW=190*SCALE
-    dxDrawRectangle(searchX,searchY,searchW,30*SCALE,C.panel2,true)
-    dxDrawRectangle(searchX,searchY,searchW,1,C.line,true)
-    dxDrawRectangle(searchX,searchY+29*SCALE,searchW,1,C.line,true)
+    drawImage("search",searchX,searchY,searchW,30*SCALE)
     guiSetPosition(searchEdit,searchX+5*SCALE,searchY+3*SCALE,false)
     guiSetSize(searchEdit,searchW-10*SCALE,24*SCALE,false)
     searchText=guiGetText(searchEdit) or ""
@@ -369,11 +376,8 @@ local function drawSlots()
             local isAvailable=slot<=maxSlots
             local isSelected=selectedSlot==slot
             local over=hovered(x,y,size,size)
-            dxDrawRectangle(x,y,size,size,not isAvailable and tocolor(8,12,20,150) or (over and C.slotHover or C.slot),true)
-            dxDrawRectangle(x,y,size,1,isSelected and C.gold or C.lineSoft,true)
-            dxDrawRectangle(x,y+size-1,size,1,isSelected and C.gold or C.lineSoft,true)
-            dxDrawRectangle(x,y,1,size,isSelected and C.gold or C.lineSoft,true)
-            dxDrawRectangle(x+size-1,y,1,size,isSelected and C.gold or C.lineSoft,true)
+            drawImage(isSelected and "slotSelected" or "slotEmpty",x,y,size,size,isAvailable and 255 or 70)
+            if over and isAvailable then dxDrawRectangle(x,y,size,size,tocolor(255,255,255,12),true) end
             if isAvailable then drawText(slot,x+3*SCALE,y+2*SCALE,16*SCALE,12*SCALE,C.blue,0.55,"left") end
             if item then
                 local iconKey=item.category=="weapon" and "weapon"
