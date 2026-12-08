@@ -439,7 +439,7 @@ local function drawInspector()
     by=by+bh+7*SCALE
     local half=(w-31*SCALE)/2
     if button("انتقال به فرد",x+12*SCALE,by,half,bh,"give",tocolor(9,74,108,255)) then
-        modal={kind="give",slot=item.slot,title="انتقال آیتم",hint="شناسه بازیکن و تعداد را وارد کنید"}
+        modal={kind="give",slot=item.slot,title="انتقال آیتم",hint="شناسه بازیکن و تعداد را با ویرگول جدا کنید (مثلاً 42,2)"}
     end
     if button("تقسیم تعداد",x+19*SCALE+half,by,half,bh,"split",tocolor(29,38,55,255)) then
         modal={kind="split",slot=item.slot,title="تقسیم آیتم",hint="تعداد مورد نظر را وارد کنید"}
@@ -471,15 +471,21 @@ local function drawModal()
     dxDrawRectangle(x+12*SCALE,y+76*SCALE,w-24*SCALE,1,C.line,true)
     drawText(guiGetText(modalEdit),x+18*SCALE,y+77*SCALE,w-36*SCALE,32*SCALE,C.text,0.75)
     if button("تأیید",x+12*SCALE,y+h-48*SCALE,(w-30*SCALE)/2,32*SCALE,nil,tocolor(75,58,25,255)) then
-        local value=tonumber(guiGetText(modalEdit))
-        if value and value>0 then
-            if modal.kind=="give" then
-                sendAction("give",modal.slot,{item=tostring(math.floor(value)),amount=1})
-            elseif modal.kind=="split" then
-                local target=firstFreeSlot()
-                if target>0 then sendAction("split",modal.slot,{target=target,amount=math.floor(value)}) end
-            elseif modal.kind=="drop" then
-                sendAction("drop",modal.slot,math.floor(value))
+        local raw=guiGetText(modalEdit) or ""
+        if modal.kind=="give" then
+            local targetId, amount=raw:match("^%s*(%d+)%s*,%s*(%d+)%s*$")
+            if targetId and amount and tonumber(amount)>0 then
+                sendAction("give",modal.slot,{item=tostring(math.floor(tonumber(targetId))),amount=math.floor(tonumber(amount))})
+            end
+        else
+            local value=tonumber(raw)
+            if value and value>0 then
+                if modal.kind=="split" then
+                    local target=firstFreeSlot()
+                    if target>0 then sendAction("split",modal.slot,{target=target,amount=math.floor(value)}) end
+                elseif modal.kind=="drop" then
+                    sendAction("drop",modal.slot,math.floor(value))
+                end
             end
         end
         modal=false
