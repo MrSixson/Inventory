@@ -1,0 +1,43 @@
+<meta>
+    <info author="Caspian MTA RolePlay" name="CRP | Caspian UI" type="script" version="1.0.0" description="Caspian admin console, inventory panel and notifications" />
+    <min_mta_version server="1.5.9-9.21568" client="1.5.9-9.21568" />
+
+    <script src="server/main.lua" type="server" />
+    <script src="server/admin_actions.lua" type="server" />
+    <script src="server/tickets.lua" type="server" />
+    <script src="server/donations.lua" type="server" />
+
+    <script src="client/lib.lua" type="client" cache="false" />
+    <script src="client/panel_core.lua" type="client" cache="false" />
+    <script src="client/panel_profile.lua" type="client" cache="false" />
+    <script src="client/panel_inventory.lua" type="client" cache="false" />
+    <script src="client/panel_admin.lua" type="client" cache="false" />
+    <script src="client/panel_tickets.lua" type="client" cache="false" />
+
+    <file src="inventory.html" />
+    <file src="inventory-tailwind.css" />
+    <file src="assets/inventory-ref/14.png" />
+    <file src="assets/inventory-ref/15.png" />
+    <file src="assets/inventory-ref/19.png" />
+    <file src="assets/inventory-ref/5.png" />
+    <file src="assets/inventory-ref/6.png" />
+    <file src="assets/inventory-ref/7.png" />
+    <file src="assets/inventory-ref/All item.png" />
+    <file src="assets/inventory-ref/Bagrand.png" />
+    <file src="assets/inventory-ref/CAPACITY.png" />
+    <file src="assets/inventory-ref/Entagal.png" />
+    <file src="assets/inventory-ref/hasab banky.png" />
+    <file src="assets/inventory-ref/item.png" />
+    <file src="assets/inventory-ref/JOST VA JO.png" />
+    <file src="assets/inventory-ref/LOGO.png" />
+    <file src="assets/inventory-ref/Madarek.png" />
+    <file src="assets/inventory-ref/masrafy.png" />
+    <file src="assets/inventory-ref/pol nagd.png" />
+    <file src="assets/inventory-ref/Rozamin Andakhtan.png" />
+    <file src="assets/inventory-ref/Selah.png" />
+    <file src="assets/inventory-ref/Tagsim.png" />
+    <file src="assets/inventory-ref/USE.png" />
+
+    <export function="caspianUiNotify" type="server" />
+    <export function="caspianUiSettings" type="server" />
+</meta>
