@@ -7,6 +7,7 @@ local items, itemBySlot = {}, {}
 local selectedSlot = false
 local playerInfo = { name = "Player", id = 0, cash = 0, bank = 0, maxWeight = 45 }
 local totalWeight = 0
+local maxSlots = 30 -- Caspian inventory gameplay configuration; server payload may override it.
 local activeCategory = "all"
 local searchText = ""
 local scrollRow = 0
@@ -169,12 +170,13 @@ local function normalize(payload)
         if type(def) == "table" and def.key then catalog[tostring(def.key)] = def end
     end
     items, itemBySlot, totalWeight = {}, {}, 0
+    maxSlots = math.max(1, math.min(35, math.floor(tonumber(payload.maxSlots or payload.slotLimit) or 30)))
     for _, slotData in ipairs(type(payload.slots) == "table" and payload.slots or {}) do
         if type(slotData) == "table" then
             local slot = math.floor(tonumber(slotData.slot) or 0)
             local key = tostring(slotData.item or "")
             local def = catalog[key]
-            if slot >= 1 and slot <= 35 and key ~= "" and def then
+            if slot >= 1 and slot <= maxSlots and key ~= "" and def then
                 local count = math.max(1, math.floor(tonumber(slotData.count) or 1))
                 local weight = math.max(0, tonumber(def.weight) or 0)
                 local category = categoryOf(def)
@@ -257,7 +259,7 @@ local function openInventory()
 end
 
 local function firstFreeSlot()
-    for slot=1,35 do if not itemBySlot[slot] then return slot end end
+    for slot=1,maxSlots do if not itemBySlot[slot] then return slot end end
     return 0
 end
 
@@ -285,7 +287,8 @@ local function slotAt(mx,my)
             local x=l.gridX+col*(size+gap)
             local y=l.gridY+row*(size+gap)
             if mx>=x and mx<=x+size and my>=y and my<=y+size then
-                return row*7+col+1
+                local slot = row*7+col+1
+                return slot <= maxSlots and slot or false
             end
         end
     end
@@ -363,14 +366,15 @@ local function drawSlots()
             local x=l.gridX+col*(size+gap)
             local y=l.gridY+row*(size+gap)
             local item=visible[slot]
+            local isAvailable=slot<=maxSlots
             local isSelected=selectedSlot==slot
             local over=hovered(x,y,size,size)
-            dxDrawRectangle(x,y,size,size,over and C.slotHover or C.slot,true)
+            dxDrawRectangle(x,y,size,size,not isAvailable and tocolor(8,12,20,150) or (over and C.slotHover or C.slot),true)
             dxDrawRectangle(x,y,size,1,isSelected and C.gold or C.lineSoft,true)
             dxDrawRectangle(x,y+size-1,size,1,isSelected and C.gold or C.lineSoft,true)
             dxDrawRectangle(x,y,1,size,isSelected and C.gold or C.lineSoft,true)
             dxDrawRectangle(x+size-1,y,1,size,isSelected and C.gold or C.lineSoft,true)
-            drawText(slot,x+3*SCALE,y+2*SCALE,16*SCALE,12*SCALE,C.blue,0.55,"left")
+            if isAvailable then drawText(slot,x+3*SCALE,y+2*SCALE,16*SCALE,12*SCALE,C.blue,0.55,"left") end
             if item then
                 local iconKey=item.category=="weapon" and "weapon"
                     or item.category=="documents" and "documents" or "misc"
