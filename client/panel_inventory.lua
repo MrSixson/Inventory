@@ -11,6 +11,10 @@ local activeCategory = "all"
 local searchText = ""
 local scrollRow = 0
 local pressedSlot = false
+local dragTarget = false
+local dragMoved = false
+local dragStartX, dragStartY = 0, 0
+local lastActionTick = 0
 local clickPending, clickX, clickY = false, 0, 0
 local textures = {}
 local searchEdit
@@ -236,8 +240,12 @@ end
 
 local function sendAction(action, slot, value)
     local rootElement = inventoryResourceRoot()
+    local now = getTickCount()
+    if now - lastActionTick < 180 then return false end
     if rootElement then
+        lastActionTick = now
         triggerServerEvent("caspian:inventory:action", rootElement, action, slot, value)
+        return true
     else
         outputDebugString("[Caspian Inventory] caspian_inventory resource is not running.", 2)
     end
@@ -383,9 +391,17 @@ local function drawSlots()
             local item=visible[slot]
             local isAvailable=slot<=maxSlots
             local isSelected=selectedSlot==slot
+            local isDragTarget=dragTarget==slot and pressedSlot and pressedSlot~=slot
             local over=hovered(x,y,size,size)
             drawImage(isSelected and "slotSelected" or "slotEmpty",x,y,size,size,isAvailable and 255 or 70)
             if over and isAvailable then dxDrawRectangle(x,y,size,size,tocolor(255,255,255,12),true) end
+            if isDragTarget and isAvailable then
+                dxDrawRectangle(x,y,size,size,tocolor(42,190,145,48),true)
+                dxDrawRectangle(x,y,size,2*SCALE,C.green,true)
+                dxDrawRectangle(x,y+size-2*SCALE,size,2*SCALE,C.green,true)
+                dxDrawRectangle(x,y,2*SCALE,size,C.green,true)
+                dxDrawRectangle(x+size-2*SCALE,y,2*SCALE,size,C.green,true)
+            end
             if isAvailable then drawText(slot,x+3*SCALE,y+2*SCALE,16*SCALE,12*SCALE,C.blue,0.55,"left") end
             if item then
                 local iconLabel=item.category=="weapon" and "W"
@@ -408,6 +424,21 @@ local function drawSlots()
             end
         end
     end
+end
+
+local function drawDragPreview()
+    if not pressedSlot or not dragMoved then return end
+    local item = itemBySlot[pressedSlot]
+    local mx,my = getCursorPosition()
+    if not item or not mx then return end
+    mx,my = mx*SW,my*SH
+    local size = layout.slotSize*0.82
+    local x,y = mx-size/2,my-size/2
+    dxDrawRectangle(x,y,size,size,tocolor(9,15,27,225),true)
+    dxDrawRectangle(x,y,size,2*SCALE,C.gold,true)
+    dxDrawRectangle(x,y+size-2*SCALE,size,2*SCALE,C.gold,true)
+    drawText(item.category=="weapon" and "W" or item.category=="consumable" and "C" or item.category=="documents" and "D" or "I",x,y,size,size,C.gold,1.1,"center")
+    if item.count>1 then drawText("x"..item.count,x,y+size-18*SCALE,size,15*SCALE,C.text,0.62,"center") end
 end
 
 local function drawInspector()
@@ -508,11 +539,20 @@ end
 renderInventory = function()
     if not opened then return end
     if SW~=guiGetScreenSize() then refreshScreen() end
+    if pressedSlot then
+        local mx,my=getCursorPosition()
+        if mx then
+            mx,my=mx*SW,my*SH
+            if math.abs(mx-dragStartX)>5*SCALE or math.abs(my-dragStartY)>5*SCALE then dragMoved=true end
+            dragTarget=slotAt(mx,my)
+        end
+    end
     dxDrawRectangle(0,0,SW,SH,tocolor(2,4,9,130),false)
     drawHeader()
     drawTabs()
     drawInspector()
     drawSlots()
+    drawDragPreview()
     drawText("آماده دریافت دستورات سرور Caspian RP",layout.x+20*SCALE,layout.footerY,layout.w-40*SCALE,20*SCALE,C.dim,0.62)
     if modal then drawModal() end
     if clickPending then clickPending=false end
@@ -557,22 +597,31 @@ addEventHandler("caspian:inventory:result",root,function(ok,message)
     if message and tostring(message) ~= "" then
         outputChatBox("#DCC17A[Caspian Inventory] #FFFFFF" .. tostring(message), 255,255,255, true)
     end
+    if ok == true then requestData() end
 end)
 
 addEventHandler("onClientClick",root,function(buttonName,state,absoluteX,absoluteY)
     if not opened or buttonName~="left" then return end
     if state=="down" then
         pressedSlot=slotAt(absoluteX,absoluteY)
+        dragTarget=false
+        dragMoved=false
+        dragStartX,dragStartY=absoluteX,absoluteY
     elseif state=="up" then
-        if pressedSlot then
-            local target=slotAt(absoluteX,absoluteY)
-            if target and target~=pressedSlot and itemBySlot[pressedSlot] then
-                sendAction("move",pressedSlot,target)
-            elseif target then
-                selectedSlot=target
+        local sourceSlot=pressedSlot
+        local targetSlot=slotAt(absoluteX,absoluteY)
+        if sourceSlot and itemBySlot[sourceSlot] then
+            if targetSlot and targetSlot~=sourceSlot then
+                sendAction("move",sourceSlot,targetSlot)
+            elseif targetSlot==sourceSlot then
+                selectedSlot=sourceSlot
             end
+        elseif targetSlot then
+            selectedSlot=targetSlot
         end
         pressedSlot=false
+        dragTarget=false
+        dragMoved=false
         clickX,clickY=absoluteX,absoluteY
         clickPending=true
     end
