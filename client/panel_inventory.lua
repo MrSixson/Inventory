@@ -87,8 +87,10 @@ end
 local function refreshScreen()
     SW, SH = guiGetScreenSize()
     SCALE = math.max(0.72, math.min(1.15, math.min(SW / 1440, SH / 900)))
-    local w = math.min(SW - 24, math.max(700 * SCALE, SW * 0.88))
-    local h = math.min(SH - 24, math.max(470 * SCALE, SH * 0.82))
+    local widthRatio = SW < 1100 and 0.88 or 0.56
+    local heightRatio = SH < 700 and 0.82 or 0.58
+    local w = math.min(SW - 24, math.max(700 * SCALE, SW * widthRatio))
+    local h = math.min(SH - 24, math.max(470 * SCALE, SH * heightRatio))
     local x, y = math.floor((SW - w) / 2), math.floor((SH - h) / 2)
     local pad = 16 * SCALE
     local headerH, tabsH, footerH = 62 * SCALE, 42 * SCALE, 25 * SCALE
