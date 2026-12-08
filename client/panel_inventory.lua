@@ -338,6 +338,7 @@ local function drawTabs()
         {id="weapon",label="سلاح و مهمات",asset="weapon",w=120},
         {id="consumable",label="مصرفی",asset="consumable",w=88},
         {id="documents",label="کلید و مدارک",asset="documents",w=105},
+        {id="misc",label="سایر",asset=false,w=70},
     }
     local x=l.x+l.w-12*SCALE
     local y=l.y+l.headerH+5*SCALE
@@ -346,8 +347,14 @@ local function drawTabs()
         x=x-w
         local active=activeCategory==tab.id
         local over=hovered(x,y,w,30*SCALE)
-        drawImage(tab.asset,x,y,w,30*SCALE)
-        if active or over then dxDrawRectangle(x,y,w,30*SCALE,tocolor(255,255,255,active and 16 or 9),true) end
+        if tab.asset then
+            drawImage(tab.asset,x,y,w,30*SCALE)
+            if active or over then dxDrawRectangle(x,y,w,30*SCALE,tocolor(255,255,255,active and 16 or 9),true) end
+        else
+            dxDrawRectangle(x,y,w,30*SCALE,active and tocolor(43,35,20,255) or (over and C.slotHover or C.panel2),true)
+            dxDrawRectangle(x,y,w,1,active and C.gold or C.line,true)
+            drawText(tab.label,x+4*SCALE,y,w-8*SCALE,30*SCALE,active and C.gold or C.muted,0.68,"center")
+        end
         if clicked(x,y,w,30*SCALE) then activeCategory=tab.id; scrollRow=0 end
         x=x-6*SCALE
     end
