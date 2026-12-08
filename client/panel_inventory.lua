@@ -18,6 +18,7 @@ local modal = false
 local modalEdit
 local lastRequest = 0
 local PANEL = {}
+local renderInventory
 local SW, SH, SCALE = 0, 0, 1
 local layout = {}
 
@@ -473,7 +474,7 @@ local function drawModal()
     end
 end
 
-function renderInventory()
+renderInventory = function()
     if not opened then return end
     if SW~=guiGetScreenSize() then refreshScreen() end
     dxDrawRectangle(0,0,SW,SH,tocolor(2,4,9,130),false)
