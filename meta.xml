@@ -14,8 +14,6 @@
     <script src="client/panel_admin.lua" type="client" cache="false" />
     <script src="client/panel_tickets.lua" type="client" cache="false" />
 
-    <file src="inventory.html" />
-    <file src="inventory-tailwind.css" />
     <file src="assets/inventory-ref/14.png" />
     <file src="assets/inventory-ref/15.png" />
     <file src="assets/inventory-ref/19.png" />
