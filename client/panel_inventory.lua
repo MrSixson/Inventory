@@ -1,7 +1,6 @@
 -- Caspian Inventory - Native MTA DX edition
 -- Replaces the old CEF bridge. Rendering is attached only while the panel is open.
 
-local UI = CaspianUI
 local opened = false
 local items, itemBySlot = {}, {}
 local selectedSlot = false
@@ -555,7 +554,9 @@ addEventHandler("caspian:dropItem",root,function(slot,itemId,amount)
 end)
 addEvent("caspian:inventory:result",true)
 addEventHandler("caspian:inventory:result",root,function(ok,message)
-    if message and UI and UI.notify then UI.notify(tostring(message),ok and "ok" or "error") end
+    if message and tostring(message) ~= "" then
+        outputChatBox("#DCC17A[Caspian Inventory] #FFFFFF" .. tostring(message), 255,255,255, true)
+    end
 end)
 
 addEventHandler("onClientClick",root,function(buttonName,state,absoluteX,absoluteY)
