@@ -1,21 +1,9 @@
 <meta>
-    <info author="Caspian MTA RolePlay" name="CRP | Caspian UI" type="script" version="1.0.0" description="Caspian admin console, inventory panel and notifications" />
+    <info author="Caspian MTA RolePlay" name="Caspian Inventory" type="script" version="2.0.0" description="Native Lua/DX inventory interface for Caspian RolePlay" />
     <min_mta_version server="1.5.9-9.21568" client="1.5.9-9.21568" />
 
-    <script src="server/main.lua" type="server" />
-    <script src="server/admin_actions.lua" type="server" />
-    <script src="server/tickets.lua" type="server" />
-    <script src="server/donations.lua" type="server" />
-
-    <script src="client/lib.lua" type="client" cache="false" />
-    <script src="client/panel_core.lua" type="client" cache="false" />
-    <script src="client/panel_profile.lua" type="client" cache="false" />
     <script src="client/panel_inventory.lua" type="client" cache="false" />
-    <script src="client/panel_admin.lua" type="client" cache="false" />
-    <script src="client/panel_tickets.lua" type="client" cache="false" />
 
-    <file src="inventory.html" />
-    <file src="inventory-tailwind.css" />
     <file src="assets/inventory-ref/14.png" />
     <file src="assets/inventory-ref/15.png" />
     <file src="assets/inventory-ref/19.png" />
@@ -37,7 +25,4 @@
     <file src="assets/inventory-ref/Selah.png" />
     <file src="assets/inventory-ref/Tagsim.png" />
     <file src="assets/inventory-ref/USE.png" />
-
-    <export function="caspianUiNotify" type="server" />
-    <export function="caspianUiSettings" type="server" />
 </meta>
